@@ -76,14 +76,14 @@ const FileUpload = ({ onUploadSuccess, onUploadStart, onUploadError, isProcessin
         throw new Error(response.data.error || 'Upload failed');
       }
     } catch (err) {
-      console.error('Upload error:', err);
+      console.error('Upload error:', err.message || err.toString());
       
       let errorMessage = 'Upload failed. Please try again.';
       
       if (err.code === 'ECONNABORTED') {
         errorMessage = 'Upload timeout. Please try with a smaller file or check your connection.';
       } else if (err.response?.data?.error) {
-        errorMessage = err.response.data.error;
+        errorMessage = typeof err.response.data.error === 'string' ? err.response.data.error : 'Server error occurred.';
       } else if (err.message) {
         errorMessage = err.message;
       }
