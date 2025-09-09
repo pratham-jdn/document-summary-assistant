@@ -1,0 +1,22 @@
+# Node dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Build output (Vite)
+dist/
+
+# Logs
+*.log
+
+# Coverage
+coverage/
+
+# Caches
+.eslintcache
+
+# OS/IDE files
+.DS_Store
+.vscode/
+.idea/
