@@ -15,9 +15,8 @@ const errorHandler = require('./middleware/errorHandler');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Create uploads directory if it doesn't exist (use /tmp on Vercel)
-const defaultUploadDir = process.env.VERCEL ? '/tmp/uploads' : './uploads';
-const uploadsDir = process.env.UPLOAD_DIR || defaultUploadDir;
+// Create uploads directory if it doesn't exist
+const uploadsDir = process.env.UPLOAD_DIR || './uploads';
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
   logger.info(`Created uploads directory: ${uploadsDir}`);
@@ -38,19 +37,13 @@ const limiter = rateLimit({
 });
 app.use(limiter);
 
-// CORS configuration (support multiple origins via comma-separated env)
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map(o => o.trim());
-app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error('Not allowed by CORS'));
-  },
+// CORS configuration
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   credentials: true,
   optionsSuccessStatus: 200
-}));
-logger.info(`CORS allowed origins: ${allowedOrigins.join(', ')}`);
+};
+app.use(cors(corsOptions));
 
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));
@@ -77,11 +70,6 @@ app.get('/', (req, res) => {
       upload: '/api/upload'
     }
   });
-});
-
-// Favicon to avoid 500 on default request
-app.get('/favicon.ico', (req, res) => {
-  res.status(204).end();
 });
 
 // Error handling middleware (must be last)
@@ -127,10 +115,6 @@ process.on('SIGINT', () => {
   process.exit(0);
 });
 
-// On Vercel, export app without listening; locally, start server
-if (process.env.VERCEL) {
-  module.exports = app;
-} else {
-  startServer();
-  module.exports = app;
-}
+startServer();
+
+module.exports = app;
