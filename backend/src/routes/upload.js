@@ -11,8 +11,9 @@ const logger = require('../utils/logger');
 
 const router = express.Router();
 
-// Ensure uploads directory exists
-const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, '../../uploads');
+// Ensure uploads directory exists (use /tmp on Vercel)
+const defaultUpload = process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, '../../uploads');
+const UPLOAD_DIR = process.env.UPLOAD_DIR || defaultUpload;
 if (!fs.existsSync(UPLOAD_DIR)) {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 }
